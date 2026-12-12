@@ -19,6 +19,11 @@ Il repo hex-tactics non si tocca da qui.
 - Pagine: `index.html` (demo) e `bug-instanced.html` (repro del bug noctil).
 
 ## Pubblicazione
+- **App installabile** (12/12): `public/manifest.json` (standalone, start_url `./`), icone `public/icon-180/192/512.png`
+  (disegnate da `../scratch/hex3d-shots/icona.py`), meta Apple in `index.html`, `public/sw.js`: pagina prima dalla rete
+  (aggiornamenti subito), file con hash dalla cache; la pagina manda al SW l'elenco dei file già caricati (offline
+  anche alla prima installazione); copia pulita delle risposte con redirect (Safari). Verificato: offline il menu si
+  apre e la partita parte (Chromium). Se cambia la logica di cache, alzare `CACHE` in `sw.js`.
 - **Sorgente**: repo pubblico `ValerioDolci/hex-tactics-3d` (branch `main`; per compilare serve `../hex-tactics` su `feat/skirmish`).
 - **Gioco Phaser** (hex-tactics) con le regole corrette: pubblicato il 12/12 su https://valeriodolci.github.io/hex-tactics-play/ (commit 2f6d0c7 di hex-tactics-play, da `feat/skirmish` 5e83a77).
 - **GitHub Pages**: repo pubblico `ValerioDolci/hex-tactics-3d-play` (solo build, come `hex-tactics-play`),

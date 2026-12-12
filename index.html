@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>hex-tactics 3D — duello notturno</title>
+    <!-- App installabile (Aggiungi a Home): schermo intero, icona, avvio anche offline -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <meta name="theme-color" content="#070a14" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hex 3D" />
     <style>
       /* Tavolo di guerra a lume di candela: legno di noce, ottone, gettoni d'osso, sigillo di ceralacca. */
       :root {
@@ -219,5 +227,16 @@
       </div>
     </div>
     <script type="module" src="/src/partita.ts"></script>
+    <script>
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+          // I file caricati prima che il service worker prendesse il controllo: li salva per l'offline.
+          setTimeout(() => {
+            const urls = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin));
+            reg.active && reg.active.postMessage({ type: 'cache', urls: [new URL('./', location.href).href, ...urls] });
+          }, 4000);
+        });
+      }
+    </script>
   </body>
 </html>

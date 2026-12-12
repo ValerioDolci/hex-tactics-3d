@@ -4,8 +4,7 @@
 # Uso:   ./scripts/deploy_pages.sh "messaggio commit"
 # URL:   https://valeriodolci.github.io/hex-tactics-3d-play/
 #
-# Rifà la build, sostituisce nel clone del repo Pages solo le pagine (index = partita, demo-01,
-# bug-instanced) e assets/ (README, img/ e licenses/ restano come sono), poi commit e push se qualcosa è cambiato.
+# Rifà la build e copia nel clone del repo Pages tutto dist/ (pagine, assets/, manifest, icone, sw.js) (README, img/ e licenses/ restano come sono), poi commit e push se qualcosa è cambiato.
 
 set -euo pipefail
 export PATH=/opt/homebrew/bin:$PATH
@@ -27,8 +26,7 @@ git config user.email valerio.dolci89@gmail.com
 git pull -q origin main
 
 rm -rf assets
-cp -R "$ROOT/dist/assets" assets
-cp "$ROOT/dist/index.html" "$ROOT/dist/demo-01.html" "$ROOT/dist/bug-instanced.html" .
+cp -R "$ROOT/dist/." .   # pagine, assets/, manifest, icone, sw.js (public/)
 
 if [ -n "$(git status --porcelain)" ]; then
   git add -A
