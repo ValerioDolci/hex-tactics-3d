@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>noctil repro: InstancedMesh shadow caster</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #info { position: fixed; left: 10px; top: 10px; font: 13px/1.4 ui-monospace, Menlo, monospace; color: #ddd; background: rgba(0,0,0,.6); padding: 6px 9px; border-radius: 6px; }
+      #info a { color: #9cf; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="info"></div>
+    <script type="module" src="/src/bug-instanced.ts"></script>
+  </body>
+</html>

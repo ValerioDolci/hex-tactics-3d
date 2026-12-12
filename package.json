@@ -1,0 +1,23 @@
+{
+  "name": "hex-tactics-3d",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Prove three.js + noctil per hex-tactics: il core di regole resta in ../hex-tactics/src/core",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noctil/three": "0.1.0-alpha.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "@webgpu/types": "^0.1.74",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

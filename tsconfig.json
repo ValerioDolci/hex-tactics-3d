@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "@webgpu/types"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@config": ["../hex-tactics/src/config.ts"],
+      "@core/*": ["../hex-tactics/src/core/*"],
+      "@data/*": ["../hex-tactics/src/data/*"],
+      "@entities/*": ["../hex-tactics/src/entities/*"],
+      "@ai/*": ["../hex-tactics/src/ai/*"],
+      "@utils/*": ["../hex-tactics/src/utils/*"],
+      "@ui/*": ["../hex-tactics/src/ui/*"]
+    }
+  },
+  "include": ["src"]
+}

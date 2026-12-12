@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>hex-tactics 3D — duello notturno</title>
+    <style>
+      /* Tavolo di guerra a lume di candela: legno di noce, ottone, gettoni d'osso, sigillo di ceralacca. */
+      :root {
+        --ink: #efe2c4; --dim: #a99a7e; --gold: #e9b96a; --gold-soft: rgba(233, 185, 106, 0.38);
+        --walnut: #1a120d; --walnut-2: #120c08; --bone: #efe3c8; --bone-2: #c9b48c; --bone-ink: #2a1d12;
+        --red: #ff8466; --blue: #8ab9ff; --wax: #a3281a;
+        --display: "Copperplate", "Copperplate Gothic Light", "Optima", "Candara", "Trajan Pro", serif;
+        --body: "Iowan Old Style", "Palatino", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        font: 14px/1.4 var(--body);
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; height: 100%; background: #070a14; overflow: hidden; touch-action: none; color: var(--ink); }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+
+      .plaque {
+        background:
+          radial-gradient(120% 80% at 50% 0%, rgba(255, 190, 110, 0.09), transparent 60%),
+          linear-gradient(180deg, rgba(30, 21, 15, 0.92), rgba(16, 11, 8, 0.94));
+        border: 1px solid var(--gold-soft);
+        box-shadow: 0 0 0 3px rgba(10, 7, 5, 0.65), 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+        border-radius: 14px;
+      }
+
+      /* ---------- riquadro in alto ---------- */
+      #hud { position: fixed; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top));
+        margin: 0 auto; max-width: 560px; padding: 7px 12px 8px; pointer-events: none; user-select: none; }
+      #turno .round { font-family: var(--display); letter-spacing: 0.08em; font-size: 12px; color: var(--dim); text-transform: uppercase; }
+      #turno .round b { color: var(--gold); font-weight: 600; }
+      #turno .grid { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr) 18px; align-items: end; column-gap: 6px; margin-top: 3px; }
+      #turno .who { font-family: var(--display); font-size: 13px; letter-spacing: 0.04em; line-height: 1.05; padding: 2px 0; }
+      #turno .who small { display: block; font-family: var(--body); font-size: 10px; color: var(--dim); letter-spacing: 0; text-transform: none; }
+      #turno .num { text-align: center; font-size: 15px; line-height: 1.05; }
+      #turno .num span { display: block; font-family: var(--display); font-size: 8.5px; letter-spacing: 0.1em; color: var(--dim); text-transform: uppercase; }
+      #turno .flag { font-size: 12px; }
+      .red { color: var(--red); } .blue { color: var(--blue); }
+      #stats { font-size: 10px; color: var(--dim); margin-top: 2px; opacity: 0.8; }
+      #warn { color: #ff9b8a; font-size: 12px; }
+
+      /* ---------- etichette sopra le pedine ---------- */
+      #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+      .label { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+      .label .bar { width: 58px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.55); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.25); }
+      .label .bar i { display: block; height: 100%; transition: width 0.4s; }
+      .label.team0 .bar i { background: var(--red); }
+      .label.team1 .bar i { background: var(--blue); }
+      .label .hp { color: var(--ink); }
+      .label.dead { opacity: 0.45; }
+      .popup { position: absolute; left: 0; top: 0; font-family: var(--display); font-weight: 700; font-size: 26px; text-shadow: 0 2px 6px #000; white-space: nowrap; }
+      .popup.hit { color: #ff5a43; }
+      .popup.miss { color: var(--gold); }
+      .popup.info { color: #d4e8ff; font-size: 14px; font-family: var(--body); font-weight: 600; }
+
+      /* ---------- cronaca + vassoio ---------- */
+      #bottom { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+        display: flex; flex-direction: column; align-items: stretch; gap: 6px; pointer-events: none; }
+      #log { height: calc(4 * 1.36em + 14px); overflow: hidden; font-size: 14.5px; line-height: 1.36; padding: 7px 12px; max-width: 760px; margin: 0 auto; width: 100%;
+        background: linear-gradient(180deg, rgba(12, 9, 7, 0.35), rgba(12, 9, 7, 0.82) 35%); border-radius: 12px; border: 1px solid rgba(233, 185, 106, 0.16);
+        display: flex; flex-direction: column; justify-content: flex-end; text-shadow: 0 1px 2px #000; }
+      #log > div:not(:last-child) { opacity: 0.72; }
+      #log > div:last-child { color: #fff6e0; }
+      #log .tone-hit, #log .tone-death { color: #ffb39e; }
+      #log .tone-miss, #log .tone-defense { color: var(--gold); }
+      #log .tone-initiative, #log .tone-tempo { color: #cfd9f2; }
+      #log .tone-dice { color: var(--dim); font-size: 13px; }
+
+      #tray { pointer-events: auto; position: relative; width: 100%; max-width: 760px; margin: 0 auto; height: 196px; padding: 10px 12px 10px 14px;
+        display: grid; grid-template-columns: 1fr 86px; grid-template-rows: auto 1fr auto; column-gap: 10px; }
+      #tray::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(233, 185, 106, 0.14); border-radius: 10px; pointer-events: none; }
+      #tray-head { grid-column: 1 / -1; }
+      #tray-title { font-family: var(--display); color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; font-size: 13px; }
+      #tray-hint { display: block; color: var(--ink); opacity: 0.88; font-size: 12.5px; line-height: 1.3; margin-top: 2px; max-height: 3.9em; overflow: hidden; }
+      #tray-body { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; overflow: hidden; }
+      #tray-body > * { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+      #tray-body > *::-webkit-scrollbar { display: none; }
+      #tray-body::-webkit-scrollbar { display: none; }
+      #tray-secondary { grid-column: 1; grid-row: 3; display: flex; gap: 6px; flex-wrap: wrap; }
+      #tray-secondary:empty { display: none; }
+      #tray-cancel { position: absolute; top: 8px; right: 12px; }
+      .cancel { border: none; background: none; color: var(--dim); font-size: 12px; padding: 2px 4px; }
+      #tray-head { padding-right: 70px; }
+      #tray-confirm { grid-column: 2; grid-row: 2 / 4; align-self: center; justify-self: center; }
+
+      /* gettoni d'osso */
+      .tokens { display: flex; gap: 8px; flex: none; padding-top: 5px; }
+      .rolled { display: flex; gap: 5px; flex: none; align-items: center; }
+      .die { width: 26px; height: 26px; border-radius: 6px; display: grid; place-content: center; font-family: var(--display); font-size: 15px; color: var(--bone-ink); background: linear-gradient(160deg, var(--bone), var(--bone-2)); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+      .rolled .arrow { color: var(--dim); margin: 0 2px; }
+      .token { position: relative; flex: none; width: 48px; height: 48px; border-radius: 12px; border: none; color: var(--bone-ink);
+        background: linear-gradient(160deg, var(--bone), var(--bone-2)); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), inset 0 1px 0 #fff8e6, 0 3px 8px rgba(0, 0, 0, 0.5);
+        display: grid; place-content: center; text-align: center; transition: transform 0.12s, box-shadow 0.2s; }
+      .token b { font-family: var(--display); font-size: 21px; line-height: 1; }
+      .token small { font-size: 9.5px; letter-spacing: 0.04em; opacity: 0.75; }
+      .token.on { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255, 180, 90, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.2), inset 0 1px 0 #fff8e6; }
+      .star { position: absolute; top: -6px; right: -5px; font-style: normal; font-size: 12px; color: #ffe08a; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
+
+      /* schede (modo d'attacco, difesa) */
+      .chips { display: flex; gap: 6px; flex: none; }
+      .chip { position: relative; flex: none; min-height: 34px; padding: 4px 11px; border-radius: 9px; border: 1px solid var(--gold-soft); background: rgba(40, 28, 19, 0.85); text-align: left; line-height: 1.15; font-size: 13px; }
+      .chip small { display: block; font-size: 10.5px; color: var(--dim); }
+      .chip.on { background: linear-gradient(160deg, var(--bone), var(--bone-2)); color: var(--bone-ink); border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 180, 90, 0.35); }
+      .chip.on small { color: #5a4630; }
+
+      /* contatore */
+      .stepper { display: flex; align-items: center; gap: 10px; width: 100%; }
+      .step { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gold-soft); background: rgba(40, 28, 19, 0.9); font-size: 22px; line-height: 1; }
+      .step:disabled { opacity: 0.35; }
+      .step-mid { flex: 1; min-width: 0; text-align: center; }
+      .step-mid b { font-family: var(--display); font-size: 26px; color: var(--gold); line-height: 1; }
+      .step-mid small { display: block; font-size: 11px; color: var(--dim); }
+      input[type="range"] { width: 100%; accent-color: var(--gold); margin: 2px 0 0; }
+
+      /* pulsanti secondari */
+      .ghost { flex: none; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--gold-soft); background: rgba(30, 21, 15, 0.7); font-size: 13px; white-space: nowrap; }
+      .ghost.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 10px rgba(233, 185, 106, 0.3); }
+
+      /* sigillo di ceralacca */
+      #tray-confirm { width: 82px; height: 82px; border-radius: 50%; border: none; color: #ffe7b3; font-family: var(--display); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.1; padding: 6px;
+        background: radial-gradient(circle at 34% 28%, #d4553c, var(--wax) 48%, #5f130b 100%);
+        box-shadow: inset 0 2px 3px rgba(255, 190, 150, 0.35), inset 0 -4px 6px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(122, 28, 18, 0.35), 0 6px 14px rgba(0, 0, 0, 0.6);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); transition: transform 0.12s; }
+      #tray-confirm:active { transform: scale(0.95); }
+      #tray-confirm:disabled { filter: grayscale(0.8) brightness(0.6); }
+      #tray-confirm.gone { visibility: hidden; }
+      #tray-confirm.end { background: radial-gradient(circle at 34% 28%, #8a6a3e, #4e3a20 55%, #2a1f12); color: #f3dcae; font-size: 13px;
+        box-shadow: inset 0 2px 3px rgba(255, 220, 160, 0.3), inset 0 -4px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(90, 66, 34, 0.4), 0 6px 14px rgba(0, 0, 0, 0.6); }
+      /* Attacca: il pulsante più evidente del turno */
+      .attack-big { flex: none; align-self: flex-start; min-width: 190px; height: 58px; padding: 0 26px; border-radius: 14px; border: 1px solid #ffcf8a;
+        font-family: var(--display); font-size: 21px; letter-spacing: 0.08em; text-transform: uppercase; color: #fff0cc;
+        background: radial-gradient(120% 140% at 30% 20%, #d4553c, var(--wax) 55%, #5f130b);
+        box-shadow: 0 0 0 3px rgba(122, 28, 18, 0.35), 0 0 22px rgba(255, 110, 60, 0.45), inset 0 2px 3px rgba(255, 190, 150, 0.35);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); animation: call 1.6s ease-in-out infinite; }
+      @keyframes call { 0%, 100% { box-shadow: 0 0 0 3px rgba(122, 28, 18, 0.35), 0 0 14px rgba(255, 110, 60, 0.3), inset 0 2px 3px rgba(255, 190, 150, 0.35); }
+        50% { box-shadow: 0 0 0 3px rgba(122, 28, 18, 0.35), 0 0 28px rgba(255, 130, 70, 0.65), inset 0 2px 3px rgba(255, 190, 150, 0.35); } }
+      /* carta del colpo */
+      #card { position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 118px); transform: translateX(-50%); z-index: 5; pointer-events: none;
+        display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 12px; min-width: min(380px, 92vw); padding: 10px 16px 9px; text-align: center;
+        background: linear-gradient(180deg, rgba(36, 25, 17, 0.94), rgba(16, 11, 8, 0.95)); border: 1px solid var(--gold-soft); border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); animation: cardIn 0.25s ease-out; }
+      #card[hidden] { display: none; }
+      @keyframes cardIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.96); } to { opacity: 1; transform: translateX(-50%); } }
+      #card .side span { display: block; font-size: 11px; color: var(--dim); white-space: nowrap; }
+      #card .side b { display: block; font-family: var(--display); font-size: 30px; line-height: 1.05; color: var(--ink); }
+      #card .dice { display: flex; gap: 3px; justify-content: center; min-height: 20px; align-items: center; }
+      #card .dice i { font-style: normal; width: 19px; height: 19px; border-radius: 5px; display: grid; place-content: center; font-family: var(--display); font-size: 12px;
+        color: var(--bone-ink); background: linear-gradient(160deg, var(--bone), var(--bone-2)); }
+      #card .dice small { font-size: 11px; color: var(--dim); }
+      #card .vs { font-family: var(--display); color: var(--dim); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+      #card .esito { grid-column: 1 / -1; font-family: var(--display); font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 3px; border-top: 1px solid rgba(233, 185, 106, 0.2); }
+      #card.hit .esito { color: #ff7a5c; }
+      #card.miss .esito { color: var(--gold); }
+      #card .esito small { font-family: var(--body); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--dim); }
+
+      /* turno dell'avversario: il vassoio resta, la scelta sparisce */
+      #tray[data-mode="wait"] #tray-title { color: var(--blue); }
+      .candles { display: flex; gap: 14px; padding-left: 4px; }
+      .candles i { width: 7px; height: 7px; border-radius: 50%; background: #ffcf8a; box-shadow: 0 0 10px #ffb34d; animation: flicker 1.2s infinite ease-in-out; }
+      .candles i:nth-child(2) { animation-delay: 0.2s; } .candles i:nth-child(3) { animation-delay: 0.4s; }
+      @keyframes flicker { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+
+      /* ---------- menu e fine partita ---------- */
+      .overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(4, 6, 12, 0.6); }
+      .overlay[hidden] { display: none; }
+      .overlay .plaque { padding: 20px 22px; width: min(370px, 90vw); text-align: center; }
+      .overlay h1 { margin: 0 0 4px; font-family: var(--display); font-weight: 600; letter-spacing: 0.08em; font-size: 24px; color: var(--gold); }
+      .overlay label { display: block; text-align: left; margin: 12px 0 4px; font-family: var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); font-size: 11px; }
+      .overlay .dim { color: var(--dim); }
+      select { width: 100%; font: inherit; color: var(--ink); background: rgba(30, 21, 15, 0.95); border: 1px solid var(--gold-soft); border-radius: 9px; padding: 9px; }
+      .overlay .row { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+      .overlay .big { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--gold); background: rgba(40, 28, 19, 0.9); font-family: var(--display); letter-spacing: 0.06em; }
+      .overlay .big.primary { background: radial-gradient(circle at 34% 28%, #d4553c, var(--wax) 55%, #5f130b); color: #ffe7b3; border-color: #7a1c12; }
+
+      @media (min-width: 700px) {
+        #tray { height: 176px; }
+        .token { width: 58px; height: 58px; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="labels"></div>
+    <div id="hud" class="plaque">
+      <div id="turno"><div class="round">avvio…</div></div>
+      <div id="stats"></div>
+      <div id="warn"></div>
+    </div>
+    <div id="card" class="card" hidden></div>
+    <div id="bottom">
+      <div id="log"></div>
+      <div id="tray" class="plaque" data-mode="wait">
+        <div id="tray-head"><span id="tray-title"></span><span id="tray-hint"></span></div>
+        <div id="tray-cancel"></div>
+        <div id="tray-body"></div>
+        <div id="tray-secondary"></div>
+        <button id="tray-confirm" class="gone"></button>
+      </div>
+    </div>
+    <div id="menu" class="overlay" hidden>
+      <div class="plaque">
+        <h1>Duello notturno</h1>
+        <div class="dim">Regole, AI e personaggi sono quelli di hex-tactics.</div>
+        <label for="tu">Tu · rosso</label><select id="tu"></select>
+        <label for="ai">Avversario · AI base · blu</label><select id="ai"></select>
+        <div class="row"><button id="gioca" class="big primary">Gioca</button></div>
+      </div>
+    </div>
+    <div id="fine" class="overlay" hidden>
+      <div class="plaque">
+        <h1 id="fine-titolo"></h1>
+        <div id="fine-testo" class="dim"></div>
+        <div class="row"><button id="rigioca" class="big primary">Rigioca</button><button id="cambia" class="big">Cambia personaggi</button></div>
+      </div>
+    </div>
+    <script type="module" src="/src/partita.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>hex-tactics 3D — demo 01</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #070a14; overflow: hidden; touch-action: none; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #hud {
+        position: fixed; left: 12px; top: 12px; max-width: min(340px, 80vw);
+        font: 13px/1.45 ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif;
+        color: #e9dcc0; background: rgba(10, 12, 22, 0.62); border: 1px solid rgba(233, 220, 192, 0.18);
+        border-radius: 10px; padding: 9px 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        user-select: none; pointer-events: none;
+      }
+      #hud b { color: #ffd28a; font-weight: 600; }
+      #hud .dim { color: #9aa3b8; }
+      #warn { color: #ff9b8a; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <div><b>hex-tactics 3D</b> <span class="dim">· demo notturna</span></div>
+      <div id="stats" class="dim">avvio…</div>
+      <div id="tip">Tocca una pedina (la basetta occupa 7 esagoni), poi un esagono giallo: è dove arriva il centro.</div>
+      <div id="warn"></div>
+    </div>
+    <script type="module" src="/src/demo01.ts"></script>
+  </body>
+</html>
