@@ -132,6 +132,12 @@ Senza colore per istanza gli `InstancedMesh` vanno bene (42,7 contro 42,6).
 Aggiramento nella demo: plancia come una mesh sola con colori per vertice.
 La issue è seguita dal `github-watch` delle 9:00 (`github-watch/config/external_issues.json`).
 
+## Benchmark noctil (12/12 notte) — `docs/noctil-bench/`
+Playground di noctil (b7fafe7 + wasm alpha.2) su https://valeriodolci.github.io/hex-tactics-3d-play/noctil-playground/
+(non è sotto git qui: sta nel repo Pages). iPhone 17, Safari 27.2.1: 60 fps in tutte le 13 prove (Safari limita a 60);
+batch ms noctil WebGPU vs WebGL 2: 0 luci 0,50/0,87, 8 → 0,97/1,17, 32 → 2,37/1,90, **160 r7 → 9,07/5,20**, 160 r3 → 2,00/1,73
+(WebGPU più lento da 32 luci; sul Mac M4 il contrario: 160 r7 1,41/3,21). Segnalato a noctil: issue #2.
+
 ## Script di prova (fuori dal progetto, `../scratch/hex3d-shots/`)
 `gioca.py` (partite intere dalla UI; `vel=K`, `VIDEO`, `DUMPLOG`, URL del sito come 1º argomento),
 `shoot.py` / `shoot_d01.py` (scatti + video della demo), `perf.py` (tempi di frame), `loadtime.py` (fasi di caricamento),
